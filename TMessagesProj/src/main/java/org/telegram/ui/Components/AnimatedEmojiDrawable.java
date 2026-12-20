@@ -314,6 +314,15 @@ public class AnimatedEmojiDrawable extends Drawable {
         }
 
         private void loadFromServer(ArrayList<Long> loadFromServerIds) {
+            // Custom servers may return inline thumbnails for every document. Keep
+            // each response below tgnet's transport packet limit.
+            final int batchSize = 32;
+            if (loadFromServerIds.size() > batchSize) {
+                for (int start = 0; start < loadFromServerIds.size(); start += batchSize) {
+                    loadFromServer(new ArrayList<>(loadFromServerIds.subList(start, Math.min(start + batchSize, loadFromServerIds.size()))));
+                }
+                return;
+            }
             final TLRPC.TL_messages_getCustomEmojiDocuments req = new TLRPC.TL_messages_getCustomEmojiDocuments();
             req.document_id = loadFromServerIds;
             ConnectionsManager.getInstance(currentAccount).sendRequest(req, (res, err) -> NotificationCenter.getInstance(currentAccount).doOnIdle(() -> AndroidUtilities.runOnUIThread(() -> {
