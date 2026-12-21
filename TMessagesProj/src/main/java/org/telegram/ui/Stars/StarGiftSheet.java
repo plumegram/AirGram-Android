@@ -97,6 +97,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ChatThemeController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
+import org.telegram.messenger.FileLoader;
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.GiftAuctionController;
 import org.telegram.messenger.ImageReceiver;
@@ -3826,8 +3827,10 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             symbols.clear();
 
             final ArrayList<TL_stars.starGiftAttributeModel> attrModels = findAttributes(sampleAttributes, TL_stars.starGiftAttributeModel.class);
-            for (TL_stars.starGiftAttributeModel attrModel : attrModels) {
-                final Sticker sticker = new Sticker(topView.imagesRollView, attrModel);
+            // Decoding all preview animations at once delays the actual result on mobile devices.
+            Collections.shuffle(attrModels);
+            for (int i = 0; i < Math.min(attrModels.size(), 6); i++) {
+                final Sticker sticker = new Sticker(topView.imagesRollView, attrModels.get(i), false);
                 if (topView.isAttachedToWindow()) sticker.attach();
                 models.add(sticker);
             }
@@ -3920,7 +3923,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             if (modelRoller != null) {
                 modelRoller.detach();
             }
-            final Sticker finishSticker = new Sticker(topView.imagesRollView, finishModel);
+            final Sticker finishSticker = new Sticker(topView.imagesRollView, finishModel, true);
             if (topView.imagesRollView.isAttachedToWindow()) finishSticker.attach();
             modelRoller = new AttrRoller<>(
                 this::invalidate,
@@ -4084,12 +4087,13 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             public final boolean mine;
             public final ImageReceiver imageReceiver;
 
-            public Sticker(View parentView, TL_stars.starGiftAttributeModel model) {
+            public Sticker(View parentView, TL_stars.starGiftAttributeModel model, boolean result) {
                 name = model.name;
                 rarity_permille = model.getRarityPermille();
 
                 mine = true;
                 imageReceiver = new ImageReceiver(parentView);
+                imageReceiver.setFileLoadingPriority(result ? FileLoader.PRIORITY_HIGH : FileLoader.PRIORITY_LOW);
                 setGiftImage(imageReceiver, model.document, 160);
             }
 

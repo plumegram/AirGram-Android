@@ -16398,6 +16398,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         writeButtonSetBackground();
         fullyVisible = true;
         createBirthdayEffect();
+        if (hasMainTabs && myProfile && actionsView != null) {
+            // Switching pager tabs can finish without the profile's transition-end callback.
+            openAnimationInProgress = false;
+            actionsView.isOpeningLayout = false;
+            actionsView.clipHeight = -1;
+            actionsView.setAlpha(1f);
+            updateActionsPosition();
+            actionsView.invalidate();
+        }
         // a main tab that appears without a transition (animations off, or a tab switch done in one frame)
         // never gets onTransitionAnimationEnd, so the header is left without its pull-down padding
         if (hasMainTabs && !fragmentOpened && fragmentView != null) {
