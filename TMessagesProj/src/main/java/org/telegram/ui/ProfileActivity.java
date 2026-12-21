@@ -1619,6 +1619,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         public TopView(Context context) {
             super(context);
             setWillNotDraw(false);
+            emoji.setCurrentAccount(currentAccount);
         }
 
         @Override
@@ -1676,6 +1677,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 color1Animated.set(color1, true);
                 color2Animated.set(color2, true);
             }
+            emoji.setColor(emojiColor);
             invalidate();
             updateContentLight(animated);
         }
@@ -1704,7 +1706,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private boolean emojiIsCollectible;
 
         public void setBackgroundEmojiId(long emojiId, boolean isCollectible, boolean animated) {
-            emoji.set(emojiId, animated);
+            if (emoji.set(emojiId, animated)) {
+                emojiLoaded = false;
+            }
             emoji.setColor(emojiColor);
             emojiIsCollectible = isCollectible;
             if (!animated) {
@@ -12263,6 +12267,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             actionsView.updatePosition(listView.getMeasuredWidth(), dp(74));
         } else {
             actionsView.clipHeight = -1;
+            // A cancelled opening animation can leave the action buttons transparent.
+            actionsView.setAlpha(1f);
             float bottom = extraHeight + newTop - dp(hasMusic || hasBalance ? 25 : 0);
             float height = Math.min(dp(74), bottom - newTop);
             actionsView.updatePosition(bottom - height, height);
