@@ -684,7 +684,8 @@ public class AnimatedEmojiDrawable extends Drawable {
                 }
                 if ("video/webm".equals(document.mime_type)) {
                     imageReceiver.setImage(null, null, ImageLocation.getForDocument(thumb, document), sizedp + "_" + sizedp, thumbLocation, null, thumbDrawable, document.size, null, document, 1);
-                } else if (MessageObject.isAnimatedStickerDocument(document, true)) {
+                } else if ("application/x-tgsticker".equals(document.mime_type) || MessageObject.isAnimatedStickerDocument(document, true)) {
+                    // Gift patterns can be valid TGS documents without thumbnails.
                     imageReceiver.setImage(mediaLocation, mediaFilter + "_firstframe", thumbLocation, null, thumbDrawable, document.size, null, document, 1);
                 } else {
                     imageReceiver.setImage(ImageLocation.getForDocument(thumb, document), sizedp + "_" + sizedp, thumbLocation, null, thumbDrawable, document.size, null, document, 1);
